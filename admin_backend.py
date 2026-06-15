@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify, redirect, render_template
 import requests
 
 # Main Server URL
-MAIN_SERVER_URL = "https://api-rgcserver.kertajaya.com"
+MAIN_SERVER_URL = "https://api-gsserver.kertajaya.com"
 
 app = Flask(__name__)
 
@@ -100,7 +100,7 @@ def proxy_location_detail(location_id):
     except Exception as e:
         return jsonify({"query_status": "error", "message": f"Cannot connect to main server: {str(e)}"}), 500
 
-@app.route('/locations/<location_id>/stations', methods=['GET', 'POST', 'PUT'])
+@app.route('/locations/<location_id>/stations', methods=['GET', 'POST'])
 def proxy_stations(location_id):
     try:
         if request.method == 'GET':
@@ -116,13 +116,19 @@ def proxy_stations(location_id):
                 headers=get_forward_headers(),
                 timeout=10
             )
-        elif request.method == 'PUT':
-            response = requests.put(
-                f"{MAIN_SERVER_URL}/locations/{location_id}/stations",
-                json=request.get_json(),
-                headers=get_forward_headers(),
-                timeout=10
-            )
+        return jsonify(response.json()), response.status_code
+    except Exception as e:
+        return jsonify({"query_status": "error", "message": f"Cannot connect to main server: {str(e)}"}), 500
+
+@app.route('/locations/<location_id>/stations/<station_id>', methods=['PUT'])
+def proxy_station_detail(location_id, station_id):
+    try:
+        response = requests.put(
+            f"{MAIN_SERVER_URL}/locations/{location_id}/stations/{station_id}",
+            json=request.get_json(),
+            headers=get_forward_headers(),
+            timeout=10
+        )
         return jsonify(response.json()), response.status_code
     except Exception as e:
         return jsonify({"query_status": "error", "message": f"Cannot connect to main server: {str(e)}"}), 500

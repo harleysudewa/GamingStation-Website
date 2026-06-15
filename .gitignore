@@ -12,3 +12,7 @@ env/
 .idea/
 *.swp
 *.swo
+.dockerignore
+docker-compose.yml
+Dockerfile
+gs-web-admin.tar

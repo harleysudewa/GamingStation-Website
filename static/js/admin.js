@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             status: 'available'
         };
         try {
-            const res = await fetch(`/locations/${locationId}/stations`, {
+            const res = await fetch(`/locations/${locationId}/stations/${stId}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
@@ -699,7 +699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (trxData.query_status === 'success') {
                 allTransactions = (trxData.payload.transactions || [])
-                    .filter(t => !['expire', 'expired'].includes((t.payment_status || '').toLowerCase()))
+                    .filter(t => ['settlement', 'paid'].includes((t.payment_status || '').toLowerCase()))
                     .filter(t => (t.type || t.booking_type || '').toLowerCase() !== 'extend');
 
                 // Populate station filter dropdown
@@ -817,6 +817,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             row.innerHTML = `
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-white">${trx.order_id || trx.id || '-'}</td>
+                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-300">${trx.username || '-'}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-300">${trx.console_type || '-'}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-300">${trx.station_id || '-'}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm">
@@ -824,11 +825,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-400">${trx.booking_date || '-'} ${trx.booking_time || ''}</td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-300">${trx.booking_duration || 0} min</td>
-                <td class="px-4 py-3 whitespace-nowrap text-sm">
-                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColor}">
-                        ${trx.payment_status || 'unknown'}
-                    </span>
-                </td>
                 <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-300">Rp ${trx.payment_amount ? trx.payment_amount.toLocaleString('id-ID') : 0}</td>
             `;
             tbody.appendChild(row);
